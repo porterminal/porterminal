@@ -245,14 +245,16 @@ def _start_runtime(
 
 
 def _redraw(runtime: _Runtime, args: Args, show_url: bool, status: str | None) -> None:
+    interactive = sys.stdin.isatty()
     display_startup_screen(
         runtime.display_url,
         is_tunnel=not args.no_tunnel,
         cwd=runtime.display_cwd,
         show_url=show_url,
-        copy_mode=sys.stdin.isatty() and (args.mcp_only or not args.no_tunnel),
+        copy_mode=interactive and (args.mcp_only or not args.no_tunnel),
         copy_status=status,
         mcp_only=args.mcp_only,
+        show_mcp_hotkey=interactive,
     )
 
 
@@ -341,18 +343,21 @@ def _start_interactive_listener(
     args: Args,
     state: _ForegroundState,
 ) -> Thread | None:
-    interactive = sys.stdin.isatty() and (args.mcp_only or not args.no_tunnel)
-    if not interactive:
+    if not sys.stdin.isatty():
         return None
-    return start_key_listener(
-        state.shutdown,
-        {
-            "c": lambda: _copy_share_text(runtime, state, mcp_only=args.mcp_only),
-            "u": lambda: _copy_url(runtime, state, mcp_only=args.mcp_only),
-            "s": lambda: _show_prompt(state),
-            "q": lambda: _hide_prompt(state),
-        },
-    )
+    handlers: dict[str, Callable[[], None]] = {
+        "m": lambda: _copy_url(runtime, state, mcp_only=True),
+    }
+    if args.mcp_only or not args.no_tunnel:
+        handlers.update(
+            {
+                "c": lambda: _copy_share_text(runtime, state, mcp_only=args.mcp_only),
+                "u": lambda: _copy_url(runtime, state, mcp_only=args.mcp_only),
+                "s": lambda: _show_prompt(state),
+                "q": lambda: _hide_prompt(state),
+            }
+        )
+    return start_key_listener(state.shutdown, handlers)
 
 
 def _report_process_exit(

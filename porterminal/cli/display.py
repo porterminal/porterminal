@@ -39,6 +39,7 @@ TAGLINE_TERMINAL = r"""
 
 COPY_AGENT_HINT = "Press 'c': copy agent instructions and URL"
 COPY_URL_HINT = "Press 'u': copy URL only"
+COPY_MCP_URL_HINT = "Press 'm': copy MCP URL"
 SHOW_PROMPT_HINT = "Press 's': show agent prompt"
 CLOSE_PROMPT_HINT = "Press 'q' to close"
 
@@ -202,6 +203,7 @@ def display_startup_screen(
     copy_mode: bool = False,
     copy_status: str | None = None,
     mcp_only: bool = False,
+    show_mcp_hotkey: bool = False,
 ) -> None:
     """Display the startup screen with QR code or spiral placeholder.
 
@@ -213,8 +215,8 @@ def display_startup_screen(
         copy_mode: If True, the plaintext URL is never printed; the URL area
             shows copy hotkey hints instead. The QR still follows ``show_url``.
         copy_status: Optional message (e.g. a copy confirmation) shown in place
-            of the default hints until the next redraw. Only used when
-            ``copy_mode`` is True.
+            of the default hints until the next redraw.
+        show_mcp_hotkey: Show the MCP copy hint alongside the local URL.
     """
     console.clear()
 
@@ -225,7 +227,7 @@ def display_startup_screen(
         if copy_mode:
             console.print(
                 "Press 'c': copy agent prompt and MCP address\nPress 'u': copy MCP address\n"
-                f"{SHOW_PROMPT_HINT}",
+                f"{COPY_MCP_URL_HINT}\n{SHOW_PROMPT_HINT}",
                 highlight=False,
             )
             if copy_status:
@@ -250,7 +252,8 @@ def display_startup_screen(
     # it with a hotkey - so this is a hint or transient feedback.
     if copy_mode:
         url_area = copy_status or (
-            f"[dim]{COPY_AGENT_HINT}[/dim]\n[dim]{COPY_URL_HINT}[/dim]\n[dim]{SHOW_PROMPT_HINT}[/dim]"
+            f"[dim]{COPY_AGENT_HINT}[/dim]\n[dim]{COPY_URL_HINT}[/dim]\n"
+            f"[dim]{COPY_MCP_URL_HINT}[/dim]\n[dim]{SHOW_PROMPT_HINT}[/dim]"
         )
     elif show_url:
         url_area = f"[bold cyan]{url}[/bold cyan]"
@@ -292,6 +295,8 @@ def display_startup_screen(
         status,
         url_area,
     ]
+    if show_mcp_hotkey and not copy_mode:
+        left_lines.append(copy_status or f"[dim]{COPY_MCP_URL_HINT}[/dim]")
     if cwd:
         left_lines.append(f"[dim]{cwd}[/dim]")
     left_lines.append("[dim]Ctrl+C to stop[/dim]")

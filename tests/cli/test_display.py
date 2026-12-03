@@ -28,11 +28,18 @@ class TestCopyModeRendering:
         assert _TOKEN not in out
         assert display.COPY_AGENT_HINT in out
         assert display.COPY_URL_HINT in out
+        assert display.COPY_MCP_URL_HINT in out
 
     def test_without_copy_mode_shows_url(self):
         """Non-interactive mode still prints the URL."""
         out = _render(copy_mode=False)
         assert _TOKEN in out
+        assert display.COPY_MCP_URL_HINT not in out
+
+    def test_local_interactive_mode_shows_url_and_mcp_hotkey(self):
+        out = _render(is_tunnel=False, show_mcp_hotkey=True)
+        assert _TOKEN in out
+        assert display.COPY_MCP_URL_HINT in out
 
     def test_copy_status_replaces_hint_and_still_hides_url(self):
         """A copy_status line replaces the hint without revealing the URL."""
@@ -57,6 +64,7 @@ class TestPromptScreen:
     def test_mcp_only_copy_mode_shows_the_prompt_hint(self):
         out = _plain(_render(copy_mode=True, mcp_only=True))
         assert "Press 's': show agent prompt" in out
+        assert display.COPY_MCP_URL_HINT in out
 
     def test_prompt_screen_prints_text_verbatim_with_close_hint(self):
         text = "Use this link: https://abcxyz123.example.com/code/\n- [step] one\n- step two"

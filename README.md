@@ -134,8 +134,9 @@ After installing, run `ptn` or `ptn /path/to/project`.
 | `--help` | Show all options |
 | `--version` | Show the installed version |
 
-While running: **`c`** copies the agent instructions, **`u`** copies only the
-URL, and **`s`** shows the share text on screen (**`q`** closes it).
+While running: **`m`** copies only the MCP URL, **`c`** copies the agent
+instructions, **`u`** copies only the URL, and **`s`** shows the share text on
+screen (**`q`** closes it).
 **Ctrl+C** stops Porterminal. In MCP-only mode the share keys use the MCP URL.
 
 Custom shells, toolbar buttons, and startup settings live in `ptn.yaml`.

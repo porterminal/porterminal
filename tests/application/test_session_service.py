@@ -81,7 +81,8 @@ async def test_real_pty_command_finishes_without_a_viewer(tmp_path):
         command = (
             'python -c "import sys; from pathlib import Path; '
             "sys.stdout.write('x'*2000000); sys.stdout.flush(); "
-            "Path('offline.done').write_text('done')\"\r"
+            "Path('offline.tmp').write_text('done'); "
+            "Path('offline.tmp').replace('offline.done')\"\r"
         )
         session.pty_handle.write(command.encode("utf-8"))
         # pywinpty 2.0.15 drains this volume much more slowly than newer releases.

@@ -7,6 +7,7 @@ import pytest
 from porterminal.cli import main as cli_main
 from porterminal.cli.args import Args
 from porterminal.cli.clipboard import CopyResult
+from porterminal.cli.keypress import _dispatch
 
 ACCESS_CODE = "CliAccessCode_12345678"
 
@@ -369,3 +370,24 @@ def test_interactive_listener_wires_s_and_q(monkeypatch):
     assert state.prompt_visible is True
     keys["q"]()
     assert state.prompt_visible is False
+
+
+@pytest.mark.parametrize(
+    "args", [Args(), Args(mcp_only=True), Args(no_tunnel=True)], ids=["tunnel", "mcp-only", "local"]
+)
+def test_m_hotkey_copies_only_the_mcp_endpoint(monkeypatch, args):
+    state = cli_main._ForegroundState()
+    copied = []
+
+    def copy_to_clipboard(text):
+        copied.append(text)
+        return CopyResult.COPIED
+
+    monkeypatch.setattr(cli_main.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(cli_main, "copy_to_clipboard", copy_to_clipboard)
+    monkeypatch.setattr(cli_main, "start_key_listener", lambda _ev, keys: _dispatch("M", keys))
+
+    cli_main._start_interactive_listener(_runtime(), args, state)
+
+    assert copied == ["https://example.trycloudflare.com/code/mcp"]
+    assert state.copy_requested.is_set()
