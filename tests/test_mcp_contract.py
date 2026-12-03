@@ -8,10 +8,11 @@ upgrade renames them, the probe silently degrades to idle-only reaping
 supported `mcp` major version stays honest.
 """
 
-from importlib.metadata import requires
+from importlib.metadata import requires, version
 
 from mcp.server.streamable_http import StreamableHTTPServerTransport
 from packaging.requirements import Requirement
+from packaging.version import Version
 
 from porterminal.infrastructure.web import McpAdapter
 
@@ -21,7 +22,10 @@ def test_distribution_metadata_selects_supported_mcp_major_version():
     dependencies = [Requirement(value) for value in requires("ptn") or []]
     mcp_requirement = next(requirement for requirement in dependencies if requirement.name == "mcp")
 
-    assert mcp_requirement.specifier.contains("2.0.0")
+    installed_version = Version(version("mcp"))
+    assert installed_version.major == 2
+    assert installed_version in mcp_requirement.specifier
+    assert not mcp_requirement.specifier.contains("1.99.0")
     assert not mcp_requirement.specifier.contains("3.0.0")
 
 
